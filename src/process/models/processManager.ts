@@ -2,10 +2,15 @@ import { Logger } from '@map-colonies/js-logger';
 import { center } from '@turf/center';
 import { inject, injectable } from 'tsyringe';
 import { SERVICES } from '../../common/constants';
-import { EnrichResponse, FeedbackResponse, IApplication } from '../../common/interfaces';
+import { EnrichResponse, FeedbackResponse, IApplication, UserDataServiceResponse } from '../../common/interfaces';
 import { fetchUserDataService } from '../../common/utils';
 
 const arabicRegex = /[\u0600-\u06FF]/;
+
+type UserData = NonNullable<UserDataServiceResponse[string]>;
+const USER_DATA_FIELDS = ['firstName', 'lastName', 'displayName', 'mail', 'domains'] as const;
+
+const isUserData = (value: unknown): value is Partial<UserData> => typeof value === 'object' && value !== null && !Array.isArray(value);
 
 @injectable()
 export class ProcessManager {
@@ -61,12 +66,7 @@ export class ProcessManager {
     if (userId !== undefined) {
       const fetchedUserData = await fetchUserDataService(endpoint, userId, queryParams, headers);
 
-      enrichedResponse.user = {
-        name: userId,
-      };
-
-      const userData = fetchedUserData[userId] ?? fetchedUserData;
-      enrichedResponse.user = { ...enrichedResponse.user, ...userData };
+      enrichedResponse.user = { name: userId, ...this.extractUserData(fetchedUserData, userId) };
     }
 
     enrichedResponse.result = {
@@ -80,5 +80,21 @@ export class ProcessManager {
       location: center(selectedResponse),
     };
     return enrichedResponse;
+  }
+
+  // only known fields are copied, as every unknown key would become a new field in the elastic index mapping
+  private extractUserData(fetchedUserData: UserDataServiceResponse, userId: string): Partial<UserData> {
+    const userData: unknown = userId in fetchedUserData ? fetchedUserData[userId] : fetchedUserData;
+    if (!isUserData(userData)) {
+      return {};
+    }
+
+    const extracted: Partial<UserData> = {};
+    for (const field of USER_DATA_FIELDS) {
+      if (userData[field] !== undefined) {
+        Object.assign(extracted, { [field]: userData[field] });
+      }
+    }
+    return extracted;
   }
 }
