@@ -11,6 +11,6 @@
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true
   },
-  "include": ["src", "scripts", "docker"],
+  "include": ["src"],
   "exclude": ["node_modules", "dist", "tests"]
 }
