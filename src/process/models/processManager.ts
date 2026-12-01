@@ -82,7 +82,6 @@ export class ProcessManager {
     return enrichedResponse;
   }
 
-  // only known fields are copied, as every unknown key would become a new field in the elastic index mapping
   private extractUserData(fetchedUserData: UserDataServiceResponse, userId: string): Partial<UserData> {
     const userData: unknown = userId in fetchedUserData ? fetchedUserData[userId] : fetchedUserData;
     if (!isUserData(userData)) {
