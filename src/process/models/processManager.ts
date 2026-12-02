@@ -63,6 +63,9 @@ export class ProcessManager {
 
       const keyedUserData = fetchedUserData[userId];
       const userData = (keyedUserData === undefined ? fetchedUserData : keyedUserData) as UserData | null;
+      if (keyedUserData === null) {
+        this.logger.debug(`No user data found for user: ${userId}`);
+      }
 
       enrichedResponse.user = {
         name: userId,
