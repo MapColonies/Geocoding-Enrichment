@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.6.1](https://github.com/MapColonies/Geocoding-Enrichment/compare/v1.6.0...v1.6.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* only index known user data fields (MAPCO-12904) ([#22](https://github.com/MapColonies/Geocoding-Enrichment/issues/22)) ([c310587](https://github.com/MapColonies/Geocoding-Enrichment/commit/c3105879689c354bd2b860670bb0a2d1255e9578))
+
 ## [1.6.0](https://github.com/MapColonies/Geocoding-Enrichment/compare/v1.4.0...v1.6.0) (2026-03-05)
 
 
