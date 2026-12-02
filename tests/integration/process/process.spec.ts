@@ -324,6 +324,7 @@ describe('process', function () {
         { firstName: 'avi', domains: ['USA'], nested: { unknownField: 'value' } },
         { name: 'avi@mapcolonies.net', firstName: 'avi', domains: ['USA'] },
       ],
+      ['response is empty', '', { name: 'avi@mapcolonies.net' }],
       /* eslint-enable @typescript-eslint/naming-convention */
     ])('should only return known user fields when %s', async function (_, userDataServiceResponse, expectedUser) {
       const userId = 'avi@mapcolonies.net';

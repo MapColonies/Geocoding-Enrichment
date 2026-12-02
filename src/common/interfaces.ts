@@ -9,7 +9,7 @@ export interface IConfig {
 export interface EnrichResponse {
   user?: {
     name: string;
-  } & Partial<UserDataServiceResponse[string]>;
+  } & UserData;
   query: {
     text?: string;
     language: string;
@@ -93,16 +93,15 @@ export interface IApplication {
   };
 }
 
-export interface UserDataServiceResponse {
-  [key: string]: {
-    [key: string]: unknown;
-    firstName: string;
-    lastName: string;
-    displayName: string;
-    mail: string;
-    domains: string[];
-  } | null;
+export interface UserData {
+  firstName?: string;
+  lastName?: string;
+  displayName?: string;
+  mail?: string;
+  domains?: string[];
 }
+
+export type UserDataServiceResponse = Record<string, unknown>;
 
 export type KafkaOptions = {
   brokers: string[] | BrokersFunction;
