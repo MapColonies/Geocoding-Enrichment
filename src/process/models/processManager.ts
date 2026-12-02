@@ -2,7 +2,7 @@ import { Logger } from '@map-colonies/js-logger';
 import { center } from '@turf/center';
 import { inject, injectable } from 'tsyringe';
 import { SERVICES } from '../../common/constants';
-import { EnrichResponse, FeedbackResponse, IApplication } from '../../common/interfaces';
+import { EnrichResponse, FeedbackResponse, IApplication, UserData } from '../../common/interfaces';
 import { fetchUserDataService } from '../../common/utils';
 
 const arabicRegex = /[\u0600-\u06FF]/;
@@ -61,12 +61,20 @@ export class ProcessManager {
     if (userId !== undefined) {
       const fetchedUserData = await fetchUserDataService(endpoint, userId, queryParams, headers);
 
+      const keyedUserData = fetchedUserData[userId];
+      const userData = (keyedUserData === undefined ? fetchedUserData : keyedUserData) as UserData | null;
+      if (keyedUserData === null) {
+        this.logger.debug(`No user data found for user: ${userId}`);
+      }
+
       enrichedResponse.user = {
         name: userId,
+        firstName: userData?.firstName,
+        lastName: userData?.lastName,
+        displayName: userData?.displayName,
+        mail: userData?.mail,
+        domains: userData?.domains,
       };
-
-      const userData = fetchedUserData[userId] ?? fetchedUserData;
-      enrichedResponse.user = { ...enrichedResponse.user, ...userData };
     }
 
     enrichedResponse.result = {

@@ -311,6 +311,66 @@ describe('process', function () {
       userDataServiceScope.done();
     });
 
+    /* eslint-disable @typescript-eslint/naming-convention */
+    it.each([
+      ['user is not found', { 'avi@mapcolonies.net': null }, { name: 'avi@mapcolonies.net' }],
+      [
+        'response is keyed by user id and has unknown fields',
+        { 'avi@mapcolonies.net': { firstName: 'avi', mail: 'avi@mapcolonies.net', unknownField: 'value' } },
+        { name: 'avi@mapcolonies.net', firstName: 'avi', mail: 'avi@mapcolonies.net' },
+      ],
+      [
+        'response is flat and has unknown fields',
+        { firstName: 'avi', domains: ['USA'], nested: { unknownField: 'value' } },
+        { name: 'avi@mapcolonies.net', firstName: 'avi', domains: ['USA'] },
+      ],
+      ['response is empty', '', { name: 'avi@mapcolonies.net' }],
+      /* eslint-enable @typescript-eslint/naming-convention */
+    ])('should only return known user fields when %s', async function (_, userDataServiceResponse, expectedUser) {
+      const userId = 'avi@mapcolonies.net';
+      const userDataServiceScope = nock(config.get<IApplication>('application').userDataService.endpoint)
+        .get(`/${userId}?extraDetails=true`)
+        .reply(httpStatusCodes.OK, userDataServiceResponse);
+
+      const input: FeedbackResponse = {
+        requestId: 'req-id',
+        chosenResultId: 0,
+        responseTime: new Date(10000 + 500),
+        geocodingResponse: {
+          userId,
+          apiKey: mockApiKey,
+          site: 'site-name',
+          respondedAt: new Date(10000),
+          response: {
+            type: 'FeatureCollection',
+            geocoding: { version: 'version', query: { query: 'query-text' } },
+            features: [
+              {
+                type: 'Feature',
+                geometry: { coordinates: [28.008903004732502, 19.752611840282086], type: 'Point' },
+                properties: {
+                  type: 'Point',
+                  // eslint-disable-next-line @typescript-eslint/naming-convention
+                  matches: [{ layer: 'layer-name', source: 'source-name', source_id: ['some-source-id'] }],
+                  names: { default: 'default-name' },
+                  // eslint-disable-next-line @typescript-eslint/naming-convention
+                  regions: [{ region: 'region-name', sub_region_names: [] }],
+                  // eslint-disable-next-line @typescript-eslint/naming-convention
+                  _score: 10,
+                },
+              },
+            ],
+          },
+        },
+      };
+      const response = await requestSender.process(input);
+
+      expect(response.status).toBe(httpStatusCodes.OK);
+      expect((response.body as EnrichResponse).user).toStrictEqual(expectedUser);
+
+      userDataServiceScope.done();
+    });
+
     it('should return 200 status code when getting missing data - meaning user did not choose a response', async function () {
       currentKafkaTopics = {
         input: ['topic1-test', 'topic2-test'],
