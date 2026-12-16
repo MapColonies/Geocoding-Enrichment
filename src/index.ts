@@ -7,6 +7,7 @@ import { DependencyContainer } from 'tsyringe';
 import config from 'config';
 import { DEFAULT_SERVER_PORT, SERVICES } from './common/constants';
 import { getApp } from './app';
+import { getTerminusOptions } from './terminusOptions';
 
 const port: number = config.get<number>('server.port') || DEFAULT_SERVER_PORT;
 let depContainer: DependencyContainer | undefined;
@@ -15,10 +16,8 @@ getApp()
   .then(({ app, container }) => {
     depContainer = container;
     const logger = container.resolve<Logger>(SERVICES.LOGGER);
-    const stubHealthCheck = async (): Promise<void> => Promise.resolve();
     const server = createServer(app);
-    // eslint-disable-next-line @typescript-eslint/naming-convention
-    const terminus = createTerminus(server, { healthChecks: { '/liveness': stubHealthCheck, onSignal: container.resolve('onSignal') } });
+    const terminus = createTerminus(server, getTerminusOptions(container));
 
     terminus.listen(port, () => {
       logger.info(`app started on port ${port}`);
